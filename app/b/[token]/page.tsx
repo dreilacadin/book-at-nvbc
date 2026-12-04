@@ -64,7 +64,7 @@ export default async function SharedBookingPage({ params }: { params: Promise<{ 
       <p className="muted">NV Badminton Center · Booked by {b.bookedBy}</p>
       <p className="bk-head-line">{s.line}</p>
       {b.state !== "cancelled" && b.notes.map((n) => <div key={n} className="court-note">ⓘ {n}</div>)}
-      {b.coaching && b.state !== "cancelled" && (
+      {b.coaching && active && (
         <div className="shared-coach">
           {b.coaching.photo ? (
             // eslint-disable-next-line @next/next/no-img-element

@@ -249,7 +249,6 @@ export function flagSummary(flags: AdminBooking["player_flags"]): string {
   return [ns ? `${ns} no-show${ns > 1 ? "s" : ""}` : "", up ? `${up} unpaid booking${up > 1 ? "s" : ""}` : ""].filter(Boolean).join(" and ");
 }
 
-/** A cancelled booking's refund: due → refunded (with a reference) or no refund (with a note). */
 /** The booking code in the card's header: a tap copies it (to paste in a chat or a search). */
 function CopyCode({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
@@ -269,6 +268,7 @@ function CopyCode({ code }: { code: string }) {
   );
 }
 
+/** A cancelled booking's refund: due → refunded (with a reference) or no refund (with a note). */
 function RefundBox({ b, busy, run }: { b: AdminBooking; busy: boolean; run: (body: Record<string, unknown>) => void }) {
   const [ref, setRef] = useState("");
   const [declining, setDeclining] = useState(false);
