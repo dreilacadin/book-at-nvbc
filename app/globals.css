@@ -563,6 +563,9 @@ label.check { font-weight: 400; display: inline-flex; gap: 6px; align-items: cen
 .lookup-result { margin-top: 14px; border: 2px solid var(--border); border-radius: var(--radius); padding: 14px; }
 .lookup-status { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; font-size: 14px; }
 .lookup-status strong { font-size: 18px; }
+.copy-code { font: inherit; color: inherit; background: var(--surface); border: 1px dashed var(--border); border-radius: 6px; padding: 1px 6px; cursor: pointer; white-space: nowrap; }
+.copy-code:hover { border-color: var(--brand); }
+.copy-code span[aria-hidden] { color: var(--muted); font-size: 0.9em; }
 .lookup-icon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 700; color: #fff; background: var(--muted); flex: none; }
 .lookup-result.member-active { border-color: var(--brand); }
 .lookup-result.member-active .lookup-icon { background: var(--brand-solid); }
@@ -1396,6 +1399,11 @@ button.proof-open.pay-shot { width: 100%; color: var(--brand); }
   margin-top: 6px; padding: 12px 14px; border: 1px solid var(--open-border); border-radius: var(--radius); background: var(--open-bg); }
 .shared-owner > div { flex: 1 1 240px; }
 .shared-owner strong { color: var(--open-text); }
+.shared-coach { justify-self: stretch; display: flex; align-items: center; gap: 12px; margin: 4px 0; padding: 12px 14px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.shared-coach img, .shared-coach .coach-initials { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; font-size: 17px; }
+.shared-coach .badge { vertical-align: 1px; }
+.shared-coach .hint { margin-top: 2px; }
 .shared-claim { display: grid; gap: 8px; }
 .share-url { width: 100%; font-size: 14px; }
 .staff-share { margin-top: 10px; }

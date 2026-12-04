@@ -17,12 +17,15 @@ export default function ChatThread({
   onSend,
   placeholder,
   empty,
+  sms,
 }: {
   messages: ChatMessage[];
   side: "customer" | "staff";
   onSend: (body: string) => Promise<string | null>; // error message, or null when sent
   placeholder: string;
   empty: React.ReactNode;
+  /** Staff: a "Text it" link under each message this side sent, to send it again by SMS from this phone or Mac. */
+  sms?: { to: string; text: (body: string) => string } | null;
 }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -56,6 +59,12 @@ export default function ChatThread({
               <div className="chat-meta">
                 {m.from === "staff" ? `${m.name} · NVBC staff` : m.name} · {when(m.at)}
                 {m.from === side && m.read ? " · Seen" : ""}
+                {sms && m.from === side && (
+                  <>
+                    {" · "}
+                    <a href={`sms:${sms.to}?body=${encodeURIComponent(sms.text(m.body))}`} title={`Send this to ${sms.to} by SMS`}>📱 Text it</a>
+                  </>
+                )}
               </div>
             </div>
           ))}

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import ChatThread, { type ChatMessage } from "@/components/ChatThread";
+import { normalizeMobile } from "@/lib/stringing";
 import { api, type AdminBooking } from "./shared";
 
 /** Staff: the booking's messages with the customer, on the booking card. Refreshes while open. */
@@ -26,6 +27,11 @@ export default function BookingMessages({ b, onAuthError }: { b: AdminBooking; o
     return () => clearInterval(t);
   }, [open, load]);
 
+  // Contact is a mobile number: staff can also text a message they sent, with a link back to the booking.
+  const mobile = normalizeMobile(b.contact);
+  const sms = mobile
+    ? { to: mobile, text: (body: string) => `${body}\n\n— NV Badminton Center\nYour booking ${b.group_code}: ${window.location.origin}/my-booking#${b.group_code}` }
+    : null;
   const reach = [b.alert_devices > 0 ? "notification" : "", b.customer_email ? "email" : ""].filter(Boolean).join(" and ");
   return (
     <details className="bk-messages" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
@@ -38,6 +44,7 @@ export default function BookingMessages({ b, onAuthError }: { b: AdminBooking; o
         <ChatThread
           messages={messages}
           side="staff"
+          sms={sms}
           placeholder={`Message ${b.name}…`}
           empty={
             <>

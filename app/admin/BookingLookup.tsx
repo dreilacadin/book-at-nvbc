@@ -38,7 +38,7 @@ import ProofViewer from "./ProofViewer";
 import QrScanner from "./QrScanner";
 import { useCanManage } from "./role";
 import { api, type AdminBooking, type Court, type PaymentReuse } from "./shared";
-import { alertDialog, confirmDialog } from "@/components/Dialogs";
+import { alertDialog, confirmDialog, copyDialog } from "@/components/Dialogs";
 
 /** Refund wording for cancelling this booking now (online payments: 12-hour rule). */
 export function refundNote(b: AdminBooking): string {
@@ -247,6 +247,25 @@ export function flagSummary(flags: AdminBooking["player_flags"]): string {
   const ns = flags.filter((f) => f.kind === "no_show").length;
   const up = flags.length - ns;
   return [ns ? `${ns} no-show${ns > 1 ? "s" : ""}` : "", up ? `${up} unpaid booking${up > 1 ? "s" : ""}` : ""].filter(Boolean).join(" and ");
+}
+
+/** The booking code in the card's header: a tap copies it (to paste in a chat or a search). */
+function CopyCode({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button type="button" className="copy-code" title="Copy booking code" onClick={async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      } catch {
+        void copyDialog("Copy the booking code:", code);
+      }
+    }}>
+      {code} <span aria-hidden="true">{copied ? "✓" : "⧉"}</span>
+      <span className="sr-only">{copied ? "Copied" : "Copy"}</span>
+    </button>
+  );
 }
 
 /** A cancelled booking's refund: due → refunded (with a reference) or no refund (with a note). */
@@ -592,7 +611,7 @@ export function AdminBookingCard({
               : `Cancelled${b.cancelled_by ? ` by ${b.cancelled_by}` : ""}`}
           </strong>
           <div>
-            {b.code} · {sportEmoji(b.sport)} {b.court_name} · {formatDateLong(b.date)} · {formatRange(b.start_hour, b.end_hour)}
+            <CopyCode code={b.code} /> · {sportEmoji(b.sport)} {b.court_name} · {formatDateLong(b.date)} · {formatRange(b.start_hour, b.end_hour)}
           </div>
         </div>
         {onOpenDate && (

@@ -39,7 +39,7 @@ import { isEmail } from "./customer-messages";
 import { CUSTOMER, logBooking, logBookings, staff, SYSTEM } from "./booking-history";
 import { describeChanges, type BookingFields } from "./booking-changes";
 import { scheduleWaitlistCheck } from "./waitlist";
-import { activeCoachCount, availableCoaches, coachClients, coachForCode, coachingCancelled, coachPaysLater, notifyCoachCodeUsed, notifyCoachingRequest, emailCoachPayReminder, pushCoachPayReminder, restoreCoaching, type CodeCoach } from "./coaches";
+import { activeCoachCount, availableCoaches, COACH_NAME, photoUrl, coachClients, coachForCode, coachingCancelled, coachPaysLater, notifyCoachCodeUsed, notifyCoachingRequest, emailCoachPayReminder, pushCoachPayReminder, restoreCoaching, type CodeCoach } from "./coaches";
 import { allActivities, BOOKING_DEFAULT_SPORT, courtAllowed, isActivity, isSport, SPORTS, sportEmoji, sportLabel, type Sport } from "./sports";
 import { holidayOn, holidaysBetween } from "./holidays";
 import { spendVoucher, takeVoucher, type TakenVoucher } from "./vouchers";
@@ -930,6 +930,8 @@ export type SharedBooking = {
   bookedBy: string; // as on the public grid ("Ana C.")
   state: "confirmed" | "unconfirmed" | "cancelled" | "over";
   calendarId: string; // for the calendar event (not the booking code)
+  // A coaching session asked for on the booking: who, and where it stands (not the coach's note to the booker).
+  coaching: { coach: string; photo: string | null; status: "requested" | "accepted" | "declined" | "cancelled" } | null;
 };
 
 /** The booking behind a view-only link, or null. It always shows the booking as it is now. */
@@ -940,11 +942,15 @@ export async function sharedBooking(token: string): Promise<SharedBooking | null
   const { rows } = await db().query<{
     court_name: string; court_notes: string; sport: string; booking_date: string; start_hour: number; end_hour: number;
     player_name: string; status: string; coach_id: string | null; root: boolean;
+    coaching_status: NonNullable<SharedBooking["coaching"]>["status"] | null; coaching_coach_id: string | null;
+    coaching_coach: string | null; coaching_photo: boolean | null;
   }>(
     `SELECT c.name AS court_name, c.notes AS court_notes, COALESCE(b.activity, c.sport) AS sport, b.booking_date,
             b.start_hour::float8 AS start_hour, b.end_hour::float8 AS end_hour, b.player_name, b.status, b.coach_id,
-            (b.group_id IS NULL) AS root
+            (b.group_id IS NULL) AS root, r.coaching_status, r.coaching_coach_id, ${COACH_NAME("k")} AS coaching_coach,
+            (k.photo <> '' AND k.status = 'active') AS coaching_photo
        FROM bookings r JOIN bookings b ON COALESCE(b.group_id, b.id) = r.id JOIN courts c ON c.id = b.court_id
+            LEFT JOIN coaches k ON k.id = r.coaching_coach_id
       WHERE r.share_token = $1
       ORDER BY (b.group_id IS NULL) DESC, c.sort_order, c.id`,
     [token]
@@ -967,6 +973,9 @@ export async function sharedBooking(token: string): Promise<SharedBooking | null
       : isPastSlot(b.booking_date, b.end_hour) ? "over"
       : on.every((r) => r.status === "confirmed") ? "confirmed" : "unconfirmed",
     calendarId: `shared-${token.slice(0, 12)}`,
+    coaching: b.coaching_status && b.coaching_coach_id
+      ? { coach: b.coaching_coach ?? "Coach", photo: b.coaching_photo ? photoUrl(b.coaching_coach_id) : null, status: b.coaching_status }
+      : null,
   };
 }
 
