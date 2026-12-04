@@ -4,6 +4,7 @@ import { cache } from "react";
 import AddToCalendar from "@/components/AddToCalendar";
 import { SharedBookingOwner, SharedBookingQr } from "@/components/SharedBookingExtras";
 import { sharedBooking } from "@/lib/bookings";
+import { initials } from "@/lib/coach";
 import { formatDateLong, formatRange } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,14 @@ const STATE = {
   unconfirmed: { tone: "pending", label: "Not confirmed yet", line: "The person who booked still has to pay or be verified. If it isn't paid in time, the court is released." },
   cancelled: { tone: "grey", label: "Cancelled", line: "This booking was cancelled, so the court isn't held any more." },
   over: { tone: "grey", label: "Finished", line: "This booking has already been played." },
+};
+
+// The coaching session, as the people playing need to know it.
+const COACHING = {
+  requested: { tone: "pending", label: "Requested", line: (c: string) => `${c} has been asked to coach this session and hasn't answered yet.` },
+  accepted: { tone: "", label: "Confirmed", line: (c: string) => `${c} will coach this session.` },
+  declined: { tone: "grey", label: "Declined", line: (c: string) => `${c} can't make it, so there's no coach for this session yet.` },
+  cancelled: { tone: "grey", label: "Cancelled", line: (c: string) => `The coaching session with ${c} was cancelled.` },
 };
 
 // A private link: keep it out of search engines. Chat apps still show the when and where in their preview.
@@ -55,6 +64,21 @@ export default async function SharedBookingPage({ params }: { params: Promise<{ 
       <p className="muted">NV Badminton Center · Booked by {b.bookedBy}</p>
       <p className="bk-head-line">{s.line}</p>
       {b.state !== "cancelled" && b.notes.map((n) => <div key={n} className="court-note">ⓘ {n}</div>)}
+      {b.coaching && b.state !== "cancelled" && (
+        <div className="shared-coach">
+          {b.coaching.photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={b.coaching.photo} alt="" />
+          ) : (
+            <i className="coach-initials" aria-hidden>{initials(b.coaching.coach)}</i>
+          )}
+          <div>
+            <strong>🎓 Coaching with {b.coaching.coach}</strong>{" "}
+            <span className={`badge ${COACHING[b.coaching.status].tone}`}>{COACHING[b.coaching.status].label}</span>
+            <div className="hint">{COACHING[b.coaching.status].line(b.coaching.coach)}</div>
+          </div>
+        </div>
+      )}
       {active && <SharedBookingQr token={token} />}
       {active && (
         <div className="folds">

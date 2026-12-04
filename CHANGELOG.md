@@ -24,6 +24,14 @@ Earlier changes (before this file existed) are in the git history.
 
 ### Added
 
+- A shared booking link now shows the coaching session asked for on the
+  booking: the coach (with their photo), and whether they've been asked,
+  accepted, declined or the session was cancelled.
+- **Staff:** Tap the booking code on a booking card to copy it.
+- **Staff:** Under each message staff send in a booking's Messages, **📱 Text
+  it** opens it as an SMS to the customer's mobile number, with a link back to
+  their booking. It only shows when the booking's contact is a mobile number.
+
 - **Staff:** Print racket tags on a **Clabel 221B** label printer (or another
   2-inch label printer), with bigger labels: 40 × 30 mm unless you change it,
   up to 50 mm wide. The QR code is on the left; beside it, the tag number lines
