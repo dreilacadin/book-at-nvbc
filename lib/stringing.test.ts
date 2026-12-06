@@ -29,10 +29,12 @@ import {
 
 const p = DEFAULT_STRINGING_PRICES;
 
-test("prices: ₱200 labour, +₱150 rush, the string, ₱10 / ₱20 grommets", () => {
-  assert.deepEqual(racketPrice({ rush: false, stringPrice: 0, grommetsSingle: 0, grommetsDouble: 0 }, p), { labor: 200, rush: 0, string: 0, grommets: 0, total: 200 });
-  const r = racketPrice({ rush: true, stringPrice: 450, grommetsSingle: 3, grommetsDouble: 2 }, p);
-  assert.deepEqual(r, { labor: 200, rush: 150, string: 450, grommets: 70, total: 870 });
+test("prices: own string ₱200 labour; NVBC string's price includes stringing; +₱150 rush, ₱10 / ₱20 grommets", () => {
+  assert.deepEqual(racketPrice({ ownString: true, rush: false, stringPrice: 0, grommetsSingle: 0, grommetsDouble: 0 }, p), { labor: 200, rush: 0, string: 0, grommets: 0, total: 200 });
+  const r = racketPrice({ ownString: false, rush: true, stringPrice: 870, grommetsSingle: 3, grommetsDouble: 2 }, p);
+  assert.deepEqual(r, { labor: 0, rush: 150, string: 870, grommets: 70, total: 1090 });
+  // An own string is never charged as a bought one.
+  assert.equal(racketPrice({ ownString: true, rush: false, stringPrice: 870, grommetsSingle: 0, grommetsDouble: 0 }, p).total, 200);
 });
 
 test("prices: saved values, with defaults for missing or bad ones", () => {
@@ -131,12 +133,16 @@ test("pre-stretch: none, 5–20%, and the label", () => {
 });
 
 test("receipt lines: only what applies, grommets counted", () => {
-  const price = racketPrice({ rush: false, stringPrice: 730, grommetsSingle: 2, grommetsDouble: 0 }, p);
+  const price = racketPrice({ ownString: false, rush: false, stringPrice: 870, grommetsSingle: 2, grommetsDouble: 0 }, p);
   assert.deepEqual(priceLines(price, 2), [
-    { label: "Stringing", amount: 200 }, { label: "String", amount: 730 }, { label: "Grommets (2)", amount: 20 },
+    { label: "String, stringing fee included", amount: 870 }, { label: "Grommets (2)", amount: 20 },
   ]);
-  assert.equal(price.total, 950);
-  assert.deepEqual(priceLines(racketPrice({ rush: true, stringPrice: 0, grommetsSingle: 0, grommetsDouble: 0 }, p)).map((l) => l.label), ["Stringing", "Rush"]);
+  assert.equal(price.total, 890);
+  assert.deepEqual(priceLines(racketPrice({ ownString: true, rush: true, stringPrice: 0, grommetsSingle: 0, grommetsDouble: 0 }, p)).map((l) => l.label), ["Stringing", "Rush"]);
+  // Free labour for an own string still shows the line.
+  assert.deepEqual(priceLines({ labor: 0, rush: 0, string: 0, grommets: 0 }), [{ label: "Stringing", amount: 0 }]);
+  // Received before stringing was included: both lines, as charged.
+  assert.deepEqual(priceLines({ labor: 200, rush: 0, string: 870, grommets: 0 }).map((l) => l.label), ["Stringing", "String"]);
 });
 
 test("tags: QR codes off unless switched on", () => {

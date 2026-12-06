@@ -968,7 +968,8 @@ ALTER TABLE admin_users ADD CONSTRAINT admin_users_role_check CHECK (role IN ('m
 -- "standardDays": [3, 5], "rushDays": [1, 2]}. NULL = those defaults (see lib/stringing.ts).
 ALTER TABLE settings ADD COLUMN IF NOT EXISTS stringing JSONB;
 
--- Strings NVBC sells, with their colours and price (added to the labour when a customer buys one).
+-- Strings NVBC sells, with their colours and price (stringing included: the labour is only for a
+-- customer's own string; see stringing_labor_included_at below).
 CREATE TABLE IF NOT EXISTS stringing_strings (
   id          SERIAL PRIMARY KEY,
   brand       TEXT NOT NULL,
@@ -1156,3 +1157,30 @@ ALTER TABLE admin_notify_state ALTER COLUMN kinds_version SET DEFAULT 6;
 ALTER TABLE admin_notify_state ALTER COLUMN kinds
   SET DEFAULT ARRAY['booking_new', 'payment_sent', 'booking_gone', 'member_applied', 'message', 'booking_moved', 'coach_applied',
                     'coach_session', 'stringing', 'staff_signup'];
+
+-- Stringing: the price of a string NVBC sells now includes the stringing, so the labour is charged
+-- only for a customer's own string. When that started; added once, with a one-time fix: rackets
+-- not yet picked up (or cancelled) that were charged labour on an NVBC string lose that charge,
+-- paid or not, and their orders' totals follow. The order's history shows the old and new price.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                  WHERE table_schema = current_schema() AND table_name = 'settings' AND column_name = 'stringing_labor_included_at') THEN
+    ALTER TABLE settings ADD COLUMN stringing_labor_included_at TIMESTAMPTZ;
+    UPDATE settings SET stringing_labor_included_at = now();
+    CREATE TEMP TABLE labor_fix ON COMMIT DROP AS
+      SELECT id, order_id, tag, total AS old_total, total - labor_fee AS new_total
+        FROM stringing_rackets
+       WHERE NOT own_string AND labor_fee > 0 AND status NOT IN ('picked_up', 'cancelled');
+    UPDATE stringing_rackets r SET total = f.new_total, labor_fee = 0 FROM labor_fix f WHERE r.id = f.id;
+    UPDATE stringing_orders o
+       SET total = (SELECT COALESCE(sum(total), 0) FROM stringing_rackets WHERE order_id = o.id AND status <> 'cancelled')
+     WHERE o.id IN (SELECT order_id FROM labor_fix);
+    INSERT INTO stringing_events (order_id, actor, action, details)
+      SELECT order_id, 'NVBC', 'Edited #' || tag,
+             '₱' || to_char(old_total, CASE WHEN old_total = trunc(old_total) THEN 'FM999,999,990' ELSE 'FM999,999,990.00' END)
+             || ' → ₱' || to_char(new_total, CASE WHEN new_total = trunc(new_total) THEN 'FM999,999,990' ELSE 'FM999,999,990.00' END)
+             || ' · the string''s price now includes the stringing fee'
+        FROM labor_fix ORDER BY order_id, tag;
+  END IF;
+END $$;

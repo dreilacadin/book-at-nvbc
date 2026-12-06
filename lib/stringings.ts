@@ -236,7 +236,7 @@ function readRacket(
   const grommetsDouble = count(r.grommetsDouble);
   for (const g of [grommetsSingle, grommetsDouble])
     if (!Number.isInteger(g) || g < 0 || g > MAX_GROMMETS) return `${racket}: grommets must be a whole number from 0 to ${MAX_GROMMETS}.`;
-  const price = racketPrice({ rush, stringPrice, grommetsSingle, grommetsDouble }, ctx.prices);
+  const price = racketPrice({ ownString, rush, stringPrice, grommetsSingle, grommetsDouble }, ctx.prices);
   return {
     racket, stringId, stringName: name, stringColor: color, ownString, tensionMain, tensionCross, prestretch, rush, dueOn,
     grommetsSingle, grommetsDouble, notes: text(r.notes, 200), price,
@@ -856,7 +856,7 @@ export async function editRacket(id: string, input: Record<string, unknown>, by:
     if (typeof f === "string") return fail(400, f);
     // A string bought earlier keeps its price unless the string changed.
     const stringPrice = !f.ownString && f.stringId === cur.string_id ? Number(cur.string_price) : f.price.string;
-    const price = racketPrice({ rush: f.rush, stringPrice, grommetsSingle: f.grommetsSingle, grommetsDouble: f.grommetsDouble }, settings.stringing);
+    const price = racketPrice({ ownString: f.ownString, rush: f.rush, stringPrice, grommetsSingle: f.grommetsSingle, grommetsDouble: f.grommetsDouble }, settings.stringing);
     await c.query(
       `UPDATE stringing_rackets SET racket = $2, string_id = $3, string_name = $4, string_color = $5, own_string = $6, tension_main = $7,
               tension_cross = $8, rush = $9, due_on = $10, grommets_single = $11, grommets_double = $12, notes = $13, labor_fee = $14,

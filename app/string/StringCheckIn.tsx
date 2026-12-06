@@ -52,7 +52,7 @@ export default function StringCheckIn() {
       <div>
         <h1 style={{ margin: 0 }}>🏸 Racket stringing</h1>
         <p className="lead" style={{ margin: "6px 0 0" }}>
-          Stringing {formatPeso(p.labor)} + the string if you buy it from us. Ready in {daysText(p.standardDays)}, or{" "}
+          Our strings&apos; prices include stringing fee. Bringing your own string? It&apos;s {formatPeso(p.labor)}. Ready in {daysText(p.standardDays)}, or{" "}
           {daysText(p.rushDays)} with rush (+{formatPeso(p.rush)}).
         </p>
       </div>

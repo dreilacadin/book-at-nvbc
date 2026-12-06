@@ -187,7 +187,8 @@ export default function StringingForm({
   const priced = useMemo(() => rackets.map((r) => {
     const s = strings.find((x) => String(x.id) === r.stringId);
     const n = (v: string) => (r.grommets && v !== "" ? Math.max(0, Math.floor(Number(v)) || 0) : 0);
-    return racketPrice({ rush: r.rush, stringPrice: r.ownString || !s ? 0 : s.price, grommetsSingle: n(r.grommetsSingle), grommetsDouble: n(r.grommetsDouble) }, prices);
+    // No string chosen yet counts as their own: the labour shows until they pick one of ours.
+    return racketPrice({ ownString: r.ownString || !s, rush: r.rush, stringPrice: s?.price ?? 0, grommetsSingle: n(r.grommetsSingle), grommetsDouble: n(r.grommetsDouble) }, prices);
   }), [rackets, strings, prices]);
   const total = priced.reduce((s, p) => s + p.total, 0);
 
@@ -314,6 +315,9 @@ export default function StringingForm({
                   </button>
                 </div>
               )}
+              <p className="hint" style={{ margin: "6px 0 0" }}>
+                {r.ownString || !first ? `Stringing your own string is ${formatPeso(prices.labor)}.` : "Our strings' prices include stringing fee."}
+              </p>
               {!r.ownString && s ? (
                 <div className="row" style={{ marginTop: 8 }}>
                   <select aria-label="String" value={r.stringId}
