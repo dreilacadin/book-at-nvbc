@@ -6,7 +6,7 @@ import { addDays } from "./time.ts";
 // ---- Prices and turnaround (Stringing → Strings & prices) ---------------------------------------
 
 export type StringingPrices = {
-  labor: number; // stringing labour, per racket
+  labor: number; // stringing labour, per racket: only for the customer's own string (NVBC's strings' prices include it)
   rush: number; // added for a rush job
   grommetSingle: number; // per single grommet changed
   grommetDouble: number; // per double grommet changed
@@ -70,25 +70,34 @@ export const earliestPickup = (today: string, rush: boolean, p: StringingPrices)
 
 export const MAX_GROMMETS = 40;
 
-/** What one racket costs: labour, rush, the string (if bought from NVBC) and grommets. */
+/**
+ * What one racket costs: the string bought from NVBC (its price includes stringing) or, for the
+ * customer's own string, the stringing labour; then rush and grommets.
+ */
 export function racketPrice(
-  r: { rush: boolean; stringPrice: number; grommetsSingle: number; grommetsDouble: number },
+  r: { ownString: boolean; rush: boolean; stringPrice: number; grommetsSingle: number; grommetsDouble: number },
   p: StringingPrices
 ): { labor: number; rush: number; string: number; grommets: number; total: number } {
+  const labor = r.ownString ? p.labor : 0;
+  const string = r.ownString ? 0 : r.stringPrice;
   const rush = r.rush ? p.rush : 0;
   const grommets = Math.round((r.grommetsSingle * p.grommetSingle + r.grommetsDouble * p.grommetDouble) * 100) / 100;
-  const total = Math.round((p.labor + rush + r.stringPrice + grommets) * 100) / 100;
-  return { labor: p.labor, rush, string: r.stringPrice, grommets, total };
+  const total = Math.round((labor + rush + string + grommets) * 100) / 100;
+  return { labor, rush, string, grommets, total };
 }
 
-/** A racket's price as receipt lines (only what applies), e.g. Stringing ₱200, String ₱730, Grommets ₱20. */
+/**
+ * A racket's price as receipt lines (only what applies): "String, stringing fee included ₱870" for an
+ * NVBC string, "Stringing ₱200" for the customer's own; then rush and grommets. Rackets received
+ * before stringing was included in the string's price show both lines, as they were charged.
+ */
 export function priceLines(p: { labor: number; rush: number; string: number; grommets: number }, grommetCount = 0): { label: string; amount: number }[] {
   return [
-    { label: "Stringing", amount: p.labor },
+    { label: "Stringing", amount: p.labor, keep: p.string === 0 },
+    { label: p.labor === 0 ? "String, stringing fee included" : "String", amount: p.string },
     { label: "Rush", amount: p.rush },
-    { label: "String", amount: p.string },
     { label: grommetCount ? `Grommets (${grommetCount})` : "Grommets", amount: p.grommets },
-  ].filter((l, i) => i === 0 || l.amount > 0);
+  ].filter((l) => l.keep || l.amount > 0).map(({ label, amount }) => ({ label, amount }));
 }
 
 // ---- Tension ------------------------------------------------------------------------------------

@@ -1179,7 +1179,7 @@ function StringsPage({ manage, onAuthError, onBack }: { manage: boolean; onAuthE
         </div>
         <div className="row field">
           <div><label htmlFor="ss-c">Colours <span className="hint">comma-separated</span></label><input id="ss-c" placeholder="White, Yellow, Pink" value={form.colors} onChange={(e) => setForm({ ...form, colors: e.target.value })} /></div>
-          <div><label htmlFor="ss-p">Price (₱)</label><input id="ss-p" required type="number" min={0} step="any" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></div>
+          <div><label htmlFor="ss-p">Price (₱) <span className="hint">with stringing</span></label><input id="ss-p" required type="number" min={0} step="any" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></div>
         </div>
         {!form.id && (
           <div className="field">
@@ -1210,9 +1210,10 @@ function StringsPage({ manage, onAuthError, onBack }: { manage: boolean; onAuthE
           } }, "Settings saved.");
         }}>
           <strong>Prices &amp; tags <span className="hint">· owner and managers</span></strong>
+          <p className="hint">Stringing labour is charged only when customers bring their own string: the prices of the strings you sell (Strings &amp; stock) already include stringing fee.</p>
           <p className="hint">The turnaround is at the top of the Stringing queue, so the desk can change it as it gets busy.</p>
           <div className="row field">
-            <div><label htmlFor="sp-l">Stringing labour (₱ per racket)</label><input id="sp-l" type="number" min={0} step="any" value={prices.labor} onChange={(e) => setPrices({ ...prices, labor: e.target.value })} /></div>
+            <div><label htmlFor="sp-l">Stringing labour, own string (₱ per racket)</label><input id="sp-l" type="number" min={0} step="any" value={prices.labor} onChange={(e) => setPrices({ ...prices, labor: e.target.value })} /></div>
             <div><label htmlFor="sp-r">Rush (₱ added)</label><input id="sp-r" type="number" min={0} step="any" value={prices.rush} onChange={(e) => setPrices({ ...prices, rush: e.target.value })} /></div>
           </div>
           <div className="row field">

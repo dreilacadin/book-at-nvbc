@@ -385,6 +385,15 @@ Earlier changes (before this file existed) are in the git history.
 
 ### Changed
 
+- **Racket stringing:** a string bought from us now includes the stringing in
+  its price (e.g. Yonex Exbolt 68 for ₱870, strung), so there's no separate
+  stringing charge on top. The stringing fee is charged only when you bring
+  your own string. Rush and grommets are added as before.
+- **Database:** New `settings.stringing_labor_included_at` (when NVBC strings
+  started including the stringing fee). Added once, with a one-time fix:
+  rackets not yet picked up or cancelled that were charged the stringing fee
+  on an NVBC string lose that charge, paid or not. Their orders' totals are
+  recomputed, and each order's history shows the old and new price.
 - **Racket stringing:** your **email** is now needed when you check in a racket
   (your mobile number already was). We use them to send you updates on your
   racket: when we receive it and when it's ready, with the link to follow it.
